@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+
+{% block content %}
+<section class="hero-panel p-4 p-lg-5 mb-4">
+    <div class="row g-4 align-items-center">
+        <div class="col-12 col-lg-8">
+            <span class="eyebrow mb-3">Preference center</span>
+            <h1 class="display-font fw-bold mb-3">Tell the app what feels right for you.</h1>
+            <p class="muted-copy fs-5 mb-0">
+                We use these signals to rank products more intelligently. No technical setup needed.
+            </p>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="surface-card surface-card-strong p-4">
+                <div class="small text-uppercase fw-bold muted-copy mb-2">Account</div>
+                <div class="fw-semibold">{{ request.user.username }}</div>
+                <div class="muted-copy small">{{ request.user.email|default:"No email added" }}</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="row g-4">
+    <div class="col-12 col-xl-8">
+        <div class="form-panel p-4 p-lg-5">
+            <form method="post" id="profileForm">
+                {% csrf_token %}
+
+                <div class="row g-4">
+                    <div class="col-12">
+                        <label class="form-label" for="id_preferred_categories">Favorite categories</label>
+                        <input class="form-control" id="id_preferred_categories" name="preferred_categories" value="{{ preferred_categories_value }}" placeholder="electronics, books, home decor">
+                        <div class="form-text">Use simple comma-separated terms.</div>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label" for="id_preferred_tags">Preferred style or tags</label>
+                        <input class="form-control" id="id_preferred_tags" name="preferred_tags" value="{{ preferred_tags_value }}" placeholder="minimal, gaming, eco, luxury">
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="id_price_sensitivity">Price sensitivity</label>
+                        <select class="form-select" id="id_price_sensitivity" name="price_sensitivity">
+                            <option value="budget" {% if price_sensitivity == "budget" %}selected{% endif %}>I prefer cheaper options</option>
+                            <option value="balanced" {% if price_sensitivity == "balanced" %}selected{% endif %}>Balanced</option>
+                            <option value="premium" {% if price_sensitivity == "premium" %}selected{% endif %}>I prioritize quality over price</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="id_shopping_style">Shopping style</label>
+                        <select class="form-select" id="id_shopping_style" name="shopping_style">
+                            <option value="balanced" {% if shopping_style == "balanced" %}selected{% endif %}>A mix of practicality and quality</option>
+                            <option value="explorer" {% if shopping_style == "explorer" %}selected{% endif %}>I like discovering different options</option>
+                            <option value="focused" {% if shopping_style == "focused" %}selected{% endif %}>I want the shortlist to stay tight</option>
+                        </select>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="surface-card surface-card-strong p-4">
+                            <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+                                <div>
+                                    <h2 class="h5 mb-1">Category importance</h2>
+                                    <p class="muted-copy small mb-0">Boost categories you care about the most.</p>
+                                </div>
+                                <button type="button" class="btn btn-soft btn-sm" id="addPriorityRow">Add row</button>
+                            </div>
+                            <div id="priorityRows" class="d-grid gap-3">
+                                {% for category, score in priority_rows %}
+                                    <div class="row g-2 priority-row">
+                                        <div class="col-12 col-md-8">
+                                            <input class="form-control" name="priority_category" value="{{ category }}" placeholder="Category name">
+                                        </div>
+                                        <div class="col-9 col-md-3">
+                                            <input class="form-control" type="number" min="0" max="1" step="0.1" name="priority_score" value="{{ score }}" placeholder="0.0 - 1.0">
+                                        </div>
+                                        <div class="col-3 col-md-1">
+                                            <button type="button" class="btn btn-soft w-100 remove-priority-row">-</button>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label" for="id_recent_searches">Recent searches</label>
+                        <textarea class="form-control" id="id_recent_searches" name="recent_searches" rows="6" placeholder="One search per line">{{ recent_searches_value }}</textarea>
+                        <div class="form-text">Optional, but useful for making recommendations feel more current.</div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <button class="btn btn-accent px-4" type="submit">Save Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+        <div class="dashboard-card p-4 mb-4">
+            <h2 class="h5 mb-3">Good examples</h2>
+            <div class="d-grid gap-3">
+                <div class="surface-card surface-card-strong p-3">
+                    <div class="fw-semibold mb-1">Favorite categories</div>
+                    <div class="muted-copy small">electronics, books, home office</div>
+                </div>
+                <div class="surface-card surface-card-strong p-3">
+                    <div class="fw-semibold mb-1">Style tags</div>
+                    <div class="muted-copy small">minimal, productivity, gifting</div>
+                </div>
+                <div class="surface-card surface-card-strong p-3">
+                    <div class="fw-semibold mb-1">Category importance</div>
+                    <div class="muted-copy small">electronics = 1.0, books = 0.5</div>
+                </div>
+            </div>
+        </div>
+        <div class="dashboard-card p-4">
+            <h2 class="h5 mb-3">What would make this even better</h2>
+            <p class="muted-copy small mb-0">Next improvement I’d recommend is turning categories and tags into click-to-select chips from the actual product catalog, so users don’t need to type even comma-separated values.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const rows = document.getElementById("priorityRows");
+    const addButton = document.getElementById("addPriorityRow");
+    if (!rows || !addButton) return;
+
+    addButton.addEventListener("click", function () {
+        const wrapper = document.createElement("div");
+        wrapper.className = "row g-2 priority-row";
+        wrapper.innerHTML = `
+            <div class="col-12 col-md-8">
+                <input class="form-control" name="priority_category" placeholder="Category name">
+            </div>
+            <div class="col-9 col-md-3">
+                <input class="form-control" type="number" min="0" max="1" step="0.1" name="priority_score" placeholder="0.0 - 1.0">
+            </div>
+            <div class="col-3 col-md-1">
+                <button type="button" class="btn btn-soft w-100 remove-priority-row">-</button>
+            </div>
+        `;
+        rows.appendChild(wrapper);
+    });
+
+    rows.addEventListener("click", function (event) {
+        const trigger = event.target.closest(".remove-priority-row");
+        if (!trigger) return;
+        const row = trigger.closest(".priority-row");
+        if (!row) return;
+        if (rows.querySelectorAll(".priority-row").length <= 1) {
+            row.querySelectorAll("input").forEach((input) => { input.value = ""; });
+            return;
+        }
+        row.remove();
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Hero panel introduces the app and surfaces quick actions and account health -->
+<section class="hero-panel p-4 p-lg-5 mb-4">
+    <div class="row align-items-center g-4">
+        <div class="col-12 col-lg-7">
+            <span class="eyebrow mb-3">Personal budget intelligence</span>
+            <h1 class="display-font fw-bold mb-3">Build a smarter shopping plan without losing the human touch.</h1>
+            <p class="muted-copy fs-5 mb-4">
+                Import products, set a budget, and let the recommendation engine assemble a high-fit shortlist around your preferences.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="/budget/" class="btn btn-accent px-4 py-2">Create Budget Plan</a>
+                <a href="/import-products/" class="btn btn-soft px-4 py-2">Import Products</a>
+                <a href="/recommendations/" class="btn btn-soft px-4 py-2">View Recommendations</a>
+            </div>
+        </div>
+        <div class="col-12 col-lg-5">
+            <div class="row g-3">
+                <div class="col-6">
+                    <div class="stat-tile">
+                        <div class="stat-label">Products in catalog</div>
+                        <div class="stat-value mt-2">{{ stats.products }}</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="stat-tile">
+                        <div class="stat-label">Budget requests</div>
+                        <div class="stat-value mt-2">{{ stats.budget_requests }}</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="stat-tile">
+                        <div class="stat-label">Saved recommendations</div>
+                        <div class="stat-value mt-2">{{ stats.recommendations }}</div>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="stat-tile">
+                        <div class="stat-label">Gift-mode plans</div>
+                        <div class="stat-value mt-2">{{ stats.gift_requests }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="row g-4 mb-4">
+    <div class="col-12 col-lg-4">
+        <div class="dashboard-card p-4 h-100">
+            <h2 class="h5 mb-3">Preference Snapshot</h2>
+            <p class="muted-copy small mb-3">These signals currently influence recommendation quality.</p>
+            <div class="mb-3">
+                <div class="small text-uppercase fw-bold muted-copy mb-2">Preferred categories</div>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for category in preferred_categories %}
+                        <span class="chip">{{ category }}</span>
+                    {% empty %}
+                        <span class="muted-copy">No preferred categories yet.</span>
+                    {% endfor %}
+                </div>
+            </div>
+            <div>
+                <div class="small text-uppercase fw-bold muted-copy mb-2">Preferred tags</div>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for tag in preferred_tags %}
+                        <span class="chip">{{ tag }}</span>
+                    {% empty %}
+                        <span class="muted-copy">No preferred tags yet.</span>
+                    {% endfor %}
+                </div>
+            </div>
+            <a href="/profile/" class="btn btn-soft mt-4">Refine Profile</a>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="dashboard-card p-4 h-100">
+            <h2 class="h5 mb-3">Recent Budget Plans</h2>
+            <div class="d-grid gap-3">
+                {% for budget in recent_budget_requests %}
+                    <div class="surface-card surface-card-strong p-3">
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+                            <div>
+                                <div class="fw-semibold">Budget #{{ budget.id }}</div>
+                                <div class="muted-copy small">{{ budget.created_at|date:"M d, Y H:i" }}</div>
+                            </div>
+                            <span class="chip">{{ budget.total_budget }}</span>
+                        </div>
+                        <div class="small mt-2">
+                            {% if budget.gift_mode %}
+                                <span class="text-success fw-semibold">Gift mode enabled</span>
+                            {% else %}
+                                <span class="muted-copy">Personal planning mode</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="muted-copy mb-0">Create your first budget plan to start generating recommendations.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="dashboard-card p-4 h-100">
+            <h2 class="h5 mb-3">Catalog Pulse</h2>
+            <div class="d-grid gap-3">
+                {% for product in recent_products %}
+                    <div class="d-flex justify-content-between align-items-center surface-card surface-card-strong p-3">
+                        <div class="pe-3">
+                            <div class="fw-semibold">{{ product.name }}</div>
+                            <div class="muted-copy small">{{ product.category }}</div>
+                        </div>
+                        <div class="text-end">
+                            <div class="fw-semibold">{{ product.price }}</div>
+                            <div class="small text-warning">Rating {{ product.rating }}</div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="muted-copy mb-0">No products yet. Import a few items to activate the engine.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="dashboard-card p-4 p-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <span class="eyebrow mb-2">Latest shortlist</span>
+            <h2 class="h4 mb-0">Recommendation preview</h2>
+        </div>
+        {% if latest_budget_request %}
+            <a href="/recommendations/?budget_request_id={{ latest_budget_request.id }}" class="btn btn-accent">Open full shortlist</a>
+        {% endif %}
+    </div>
+    <div class="row g-3">
+        {% for rec in latest_recommendations %}
+            <div class="col-12 col-md-6 col-xl-4">
+                <div class="surface-card surface-card-strong p-4 h-100">
+                    <div class="d-flex justify-content-between gap-3 mb-3">
+                        <span class="chip">{{ rec.product.category }}</span>
+                        <span class="small muted-copy">Rank {{ rec.rank }}</span>
+                    </div>
+                    <h3 class="h5 mb-2">{{ rec.product.name }}</h3>
+                    <p class="muted-copy mb-3">{{ rec.explanation|truncatechars:90 }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-semibold">{{ rec.product.price }}</div>
+                            <div class="small text-warning">Rating {{ rec.product.rating }}</div>
+                        </div>
+                        <a href="{{ rec.product.website }}" target="_blank" rel="noopener" class="btn btn-soft btn-sm">Source</a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="surface-card surface-card-strong p-4">
+                    <p class="mb-2 fw-semibold">No recommendations yet.</p>
+                    <p class="muted-copy mb-0">Import products first, then create a budget plan and the dashboard will start surfacing intelligent shortlists here.</p>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

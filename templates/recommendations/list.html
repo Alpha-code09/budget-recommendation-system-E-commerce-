@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block title %}Recommendations{% endblock %}
+
+{% block content %}
+<section class="hero-panel p-4 p-lg-5 mb-4">
+    <div class="row g-4 align-items-center">
+        <div class="col-12 col-lg-8">
+            <span class="eyebrow mb-3">Optimized shortlist</span>
+            <h1 class="display-font fw-bold mb-3">A recommendation board shaped by your budget, not just popularity.</h1>
+            <p class="muted-copy fs-5 mb-0">
+                This shortlist blends product quality, preference alignment, and category priority, then fits the set under your current budget plan.
+            </p>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="surface-card surface-card-strong p-4">
+                <div class="small text-uppercase fw-bold muted-copy mb-3">Budget summary</div>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <div class="stat-label">Budget</div>
+                        <div class="fw-semibold">{{ budget_total|default:"0.00" }}</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-label">Spent</div>
+                        <div class="fw-semibold">{{ total_spent|default:"0.00" }}</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-label">Remaining</div>
+                        <div class="fw-semibold text-success">{{ remaining_budget|default:"0.00" }}</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="stat-label">Gift mode</div>
+                        <div class="fw-semibold">{% if gift_mode %}On{% else %}Off{% endif %}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="row g-4">
+    <div class="col-12 col-xl-3">
+        <div class="dashboard-card p-4 position-sticky" style="top: 1rem;">
+            <!-- Filter controls are intentionally lightweight so users can refine without a page reload -->
+            <h2 class="h5 mb-3">Refine This Board</h2>
+            <div class="mb-3">
+                <label for="sortBy" class="form-label">Sort by</label>
+                <select id="sortBy" class="form-select">
+                    <option value="score-desc">Best match</option>
+                    <option value="price-asc">Lowest price</option>
+                    <option value="price-desc">Highest price</option>
+                    <option value="rating-desc">Highest rating</option>
+                    <option value="name-asc">A-Z</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label for="filterCategory" class="form-label">Category</label>
+                <input id="filterCategory" type="text" class="form-control" placeholder="Search category">
+            </div>
+            <div class="mb-3">
+                <label for="filterMinRating" class="form-label">Minimum rating</label>
+                <input id="filterMinRating" type="number" min="0" max="5" step="0.1" class="form-control" placeholder="4.0">
+            </div>
+            <div class="form-check">
+                <input id="giftOnly" class="form-check-input" type="checkbox">
+                <label class="form-check-label" for="giftOnly">Gift-relevant only</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-9">
+        <div class="row g-3" id="cardsContainer">
+            {% for rec in recommendations %}
+                <div class="col-12 col-md-6 col-xxl-4 recommendation-col"
+                     data-name="{{ rec.product.name|lower }}"
+                     data-category="{{ rec.product.category|lower }}"
+                     data-price="{{ rec.product.price }}"
+                     data-rating="{{ rec.product.rating }}"
+                     data-score="{{ rec.score }}"
+                     data-gift-relevant="{% if rec.is_gift_relevant %}1{% else %}0{% endif %}">
+                    <div class="surface-card surface-card-strong p-4 h-100 position-relative {% if gift_mode and rec.is_gift_relevant %}gift-highlight{% endif %}">
+                        {% if gift_mode and rec.is_gift_relevant %}
+                            <span class="badge text-bg-success gift-badge">Gift Match</span>
+                        {% endif %}
+                        <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                            <span class="chip">{{ rec.product.category }}</span>
+                            <span class="small muted-copy">Score {{ rec.score }}</span>
+                        </div>
+                        <h3 class="h5 mb-2">{{ rec.product.name }}</h3>
+                        <p class="muted-copy small mb-4">{{ rec.explanation|default:"Balanced on quality, fit, and budget efficiency." }}</p>
+                        <div class="d-flex justify-content-between align-items-end mb-3">
+                            <div>
+                                <div class="fs-5 fw-bold">{{ rec.product.price }}</div>
+                                <div class="small text-warning">Rating {{ rec.product.rating }}/5</div>
+                            </div>
+                            {% if rec.product.website %}
+                                <a href="{{ rec.product.website }}" target="_blank" rel="noopener" class="btn btn-soft btn-sm">Visit source</a>
+                            {% endif %}
+                        </div>
+                        {% if rec.product.tags %}
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for tag in rec.product.tags %}
+                                    <span class="chip">{{ tag }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <div class="dashboard-card p-4">
+                        <h2 class="h5 mb-2">No recommendations yet</h2>
+                        <p class="muted-copy mb-3">Import products and create a budget request to populate this board.</p>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="/import-products/" class="btn btn-accent">Import Products</a>
+                            <a href="/budget/" class="btn btn-soft">Create Budget Plan</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const container = document.getElementById("cardsContainer");
+    if (!container) return;
+
+    const controls = {
+        sortBy: document.getElementById("sortBy"),
+        filterCategory: document.getElementById("filterCategory"),
+        filterMinRating: document.getElementById("filterMinRating"),
+        giftOnly: document.getElementById("giftOnly"),
+    };
+
+    function getCards() {
+        return Array.from(container.querySelectorAll(".recommendation-col"));
+    }
+
+    function passesFilters(card) {
+        const categoryNeedle = (controls.filterCategory.value || "").trim().toLowerCase();
+        const minRating = parseFloat(controls.filterMinRating.value || "0");
+        const cardCategory = card.dataset.category || "";
+        const cardRating = parseFloat(card.dataset.rating || "0");
+        const giftRelevant = card.dataset.giftRelevant === "1";
+        return (!categoryNeedle || cardCategory.includes(categoryNeedle))
+            && cardRating >= minRating
+            && (!controls.giftOnly.checked || giftRelevant);
+    }
+
+    function sortCards(cards) {
+        const comparators = {
+            "score-desc": (a, b) => parseFloat(b.dataset.score) - parseFloat(a.dataset.score),
+            "price-asc": (a, b) => parseFloat(a.dataset.price) - parseFloat(b.dataset.price),
+            "price-desc": (a, b) => parseFloat(b.dataset.price) - parseFloat(a.dataset.price),
+            "rating-desc": (a, b) => parseFloat(b.dataset.rating) - parseFloat(a.dataset.rating),
+            "name-asc": (a, b) => (a.dataset.name || "").localeCompare(b.dataset.name || ""),
+        };
+        cards.sort(comparators[controls.sortBy.value] || comparators["score-desc"]);
+    }
+
+    function render() {
+        const cards = getCards();
+        sortCards(cards);
+        cards.forEach((card) => {
+            card.style.display = passesFilters(card) ? "" : "none";
+            container.appendChild(card);
+        });
+    }
+
+    Object.values(controls).forEach((element) => {
+        if (!element) return;
+        element.addEventListener("input", render);
+        element.addEventListener("change", render);
+    });
+    render();
+})();
+</script>
+{% endblock %}

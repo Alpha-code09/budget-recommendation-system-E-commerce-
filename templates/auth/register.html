@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: calc(100vh - 11rem);">
+    <div class="col-12 col-lg-10">
+        <div class="hero-panel p-4 p-lg-5">
+            <div class="row g-4 align-items-center">
+                <div class="col-12 col-lg-5">
+                    <span class="eyebrow mb-3">Start here</span>
+                    <h1 class="display-font fw-bold mb-3">Create your space for guided product planning.</h1>
+                    <p class="muted-copy fs-5 mb-4">
+                        Once you're in, you can import products, define preferences, and build budget-aware shortlists in a few steps.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="chip">Fast setup</span>
+                        <span class="chip">Preference-aware</span>
+                        <span class="chip">Gift-ready</span>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-6 offset-lg-1">
+                    <div class="surface-card surface-card-strong p-4 p-lg-5">
+                        <h2 class="h4 mb-3">Create Account</h2>
+                        <p class="muted-copy small mb-4">Register to save preferences and budget requests.</p>
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger py-2">
+                                    {{ form.non_field_errors }}
+                                </div>
+                            {% endif %}
+
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label" for="id_username">Username</label>
+                                    <input type="text" name="username" id="id_username" class="form-control {% if form.username.errors %}is-invalid{% endif %}" value="{{ form.username.value|default:'' }}" required>
+                                    {% if form.username.errors %}
+                                        <div class="invalid-feedback">{{ form.username.errors|join:", " }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="id_password1">Password</label>
+                                    <input type="password" name="password1" id="id_password1" class="form-control {% if form.password1.errors %}is-invalid{% endif %}" required>
+                                    {% if form.password1.errors %}
+                                        <div class="invalid-feedback">{{ form.password1.errors|join:", " }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label class="form-label" for="id_password2">Confirm Password</label>
+                                    <input type="password" name="password2" id="id_password2" class="form-control {% if form.password2.errors %}is-invalid{% endif %}" required>
+                                    {% if form.password2.errors %}
+                                        <div class="invalid-feedback">{{ form.password2.errors|join:", " }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-accent w-100 mt-4">Register</button>
+                        </form>
+                        <div class="small muted-copy mt-4">Already have an account? <a href="/login/">Login</a></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: calc(100vh - 11rem);">
+    <div class="col-12 col-lg-10">
+        <div class="hero-panel p-4 p-lg-5">
+            <div class="row g-4 align-items-center">
+                <div class="col-12 col-lg-6">
+                    <span class="eyebrow mb-3">Welcome back</span>
+                    <h1 class="display-font fw-bold mb-3">Step into your budget command center.</h1>
+                    <p class="muted-copy fs-5 mb-4">
+                        Track product imports, build gift-aware plans, and review optimized shortlists in one place.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="chip">Budget planner</span>
+                        <span class="chip">Live imports</span>
+                        <span class="chip">Smart shortlists</span>
+                    </div>
+                </div>
+                <div class="col-12 col-lg-5 offset-lg-1">
+                    <div class="surface-card surface-card-strong p-4 p-lg-5">
+                        <h2 class="h4 mb-3">Login</h2>
+                        <p class="muted-copy small mb-4">Sign in to continue building recommendations.</p>
+                        <form method="post" novalidate>
+                            {% csrf_token %}
+                            {% if form.non_field_errors %}
+                                <div class="alert alert-danger py-2">
+                                    {{ form.non_field_errors }}
+                                </div>
+                            {% endif %}
+                            <div class="mb-3">
+                                <label class="form-label" for="id_username">Username</label>
+                                <input type="text" name="username" id="id_username" class="form-control {% if form.username.errors %}is-invalid{% endif %}" value="{{ form.username.value|default:'' }}" required>
+                                {% if form.username.errors %}
+                                    <div class="invalid-feedback">{{ form.username.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="id_password">Password</label>
+                                <input type="password" name="password" id="id_password" class="form-control {% if form.password.errors %}is-invalid{% endif %}" required>
+                                {% if form.password.errors %}
+                                    <div class="invalid-feedback">{{ form.password.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                            {% if next %}
+                                <input type="hidden" name="next" value="{{ next }}">
+                            {% endif %}
+                            <button type="submit" class="btn btn-accent w-100">Login</button>
+                        </form>
+                        <div class="small muted-copy mt-4">No account yet? <a href="/register/">Create one now</a></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -4,7 +4,6 @@ from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
 
-
 class BudgetRequest(models.Model):
     """Represents a budget planning request submitted by a user.
 
@@ -50,7 +49,9 @@ class BudgetRequest(models.Model):
     class Meta:
         indexes = [
             models.Index(fields=["user", "created_at"], name="budget_user_created_idx"),
-            models.Index(fields=["gift_mode", "created_at"], name="budget_gift_created_idx"),
+            models.Index(
+                fields=["gift_mode", "created_at"], name="budget_gift_created_idx"
+            ),
             models.Index(fields=["total_budget"], name="budget_total_idx"),
         ]
         ordering = ["-created_at"]

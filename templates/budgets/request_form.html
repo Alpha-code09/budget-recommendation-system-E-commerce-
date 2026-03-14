@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+{% block title %}Budget Planner{% endblock %}
+
+{% block content %}
+<section class="hero-panel p-4 p-lg-5 mb-4">
+    <div class="row g-4 align-items-center">
+        <div class="col-12 col-lg-8">
+            <span class="eyebrow mb-3">Budget planner</span>
+            <h1 class="display-font fw-bold mb-3">Build a practical shortlist in plain language.</h1>
+            <p class="muted-copy fs-5 mb-0">
+                Instead of technical fields, just tell us your budget, what you're shopping for, and who it is for.
+            </p>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="surface-card surface-card-strong p-4">
+                <div class="small text-uppercase fw-bold muted-copy mb-2">Best for</div>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="chip">Personal shopping</span>
+                    <span class="chip">Birthday gifts</span>
+                    <span class="chip">Home office bundles</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="row g-4">
+    <div class="col-12 col-xl-8">
+        <div class="form-panel p-4 p-lg-5">
+            <form method="post" id="budgetPlannerForm">
+                {% csrf_token %}
+
+                <div class="row g-4 mb-4">
+                    <div class="col-12 col-md-4">
+                        <label for="id_total_budget" class="form-label">How much do you want to spend?</label>
+                        <input type="number" min="0" step="0.01" name="total_budget" id="id_total_budget" class="form-control" placeholder="5000" required>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label for="id_global_per_item_budget" class="form-label">Max price for one item</label>
+                        <input type="number" min="0" step="0.01" name="global_per_item_budget" id="id_global_per_item_budget" class="form-control" placeholder="2000">
+                    </div>
+                    <div class="col-12 col-md-4 d-flex align-items-end">
+                        <div class="form-check form-switch ps-0 w-100">
+                            <label class="form-label d-block" for="id_gift_mode">Is this for someone else?</label>
+                            <input class="form-check-input ms-0" type="checkbox" value="true" id="id_gift_mode" name="gift_mode">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="id_item_category_list" class="form-label">What are you shopping for?</label>
+                    <input type="text" name="item_category_list" id="id_item_category_list" class="form-control" placeholder="e.g. headphones, desk lamp, books, gift hamper">
+                    <div class="form-text">Use everyday terms separated by commas.</div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-12 col-lg-6">
+                        <div class="surface-card surface-card-strong p-4 h-100">
+                            <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
+                                <div>
+                                    <h2 class="h5 mb-1">Category budget rules</h2>
+                                    <p class="muted-copy small mb-0">Optional. Use this if some categories should stay under a limit.</p>
+                                </div>
+                                <button type="button" class="btn btn-soft btn-sm" id="addAllocationRow">Add row</button>
+                            </div>
+                            <div id="allocationRows" class="d-grid gap-3">
+                                {% for category, amount in allocation_rows %}
+                                    <div class="row g-2 allocation-row">
+                                        <div class="col-12 col-md-7">
+                                            <input class="form-control" name="allocation_name" value="{{ category }}" placeholder="Category or item name">
+                                        </div>
+                                        <div class="col-9 col-md-4">
+                                            <input class="form-control" type="number" min="0" step="0.01" name="allocation_amount" value="{{ amount }}" placeholder="Budget">
+                                        </div>
+                                        <div class="col-3 col-md-1">
+                                            <button type="button" class="btn btn-soft w-100 remove-allocation-row">-</button>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-lg-6">
+                        <div class="surface-card surface-card-strong p-4 h-100">
+                            <h2 class="h5 mb-3">Recipient details</h2>
+                            <div class="mb-3">
+                                <label class="form-label" for="id_recipient_preferred_categories">Recipient likes these categories</label>
+                                <input class="form-control" id="id_recipient_preferred_categories" name="recipient_preferred_categories" placeholder="books, gadgets, self care">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="id_recipient_preferred_tags">Style, mood, or interests</label>
+                                <input class="form-control" id="id_recipient_preferred_tags" name="recipient_preferred_tags" placeholder="minimal, gaming, eco, wellness">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label" for="id_occasion">Occasion</label>
+                                <select class="form-select" id="id_occasion" name="occasion">
+                                    <option value="">No specific occasion</option>
+                                    <option value="birthday">Birthday</option>
+                                    <option value="anniversary">Anniversary</option>
+                                    <option value="festival">Festival</option>
+                                    <option value="graduation">Graduation</option>
+                                    <option value="corporate">Corporate gift</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label" for="id_recipient_style">Recipient style</label>
+                                <select class="form-select" id="id_recipient_style" name="recipient_style">
+                                    <option value="">Not sure</option>
+                                    <option value="practical">Practical</option>
+                                    <option value="premium">Premium</option>
+                                    <option value="creative">Creative</option>
+                                    <option value="minimal">Minimal</option>
+                                    <option value="fun">Fun and playful</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <button type="submit" class="btn btn-accent px-4">Save Budget Request</button>
+                    <a href="/recommendations/" class="btn btn-soft px-4">See Current Recommendations</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-12 col-xl-4">
+        <div class="dashboard-card p-4 mb-4">
+            <h2 class="h5 mb-3">How to get better results</h2>
+            <div class="d-grid gap-3">
+                <div class="surface-card surface-card-strong p-3">
+                    <div class="fw-semibold mb-1">Keep intent specific</div>
+                    <div class="muted-copy small">`desk setup` is okay, but `monitor, desk lamp, keyboard` is better.</div>
+                </div>
+                <div class="surface-card surface-card-strong p-3">
+                    <div class="fw-semibold mb-1">Use per-item caps sparingly</div>
+                    <div class="muted-copy small">Only set them when you truly want to prevent one product from taking over the budget.</div>
+                </div>
+                <div class="surface-card surface-card-strong p-3">
+                    <div class="fw-semibold mb-1">Gift details matter</div>
+                    <div class="muted-copy small">Interests and style tags usually improve gift-mode results more than occasion alone.</div>
+                </div>
+            </div>
+        </div>
+        <div class="dashboard-card p-4">
+            <h2 class="h5 mb-3">What I’d improve next</h2>
+            <p class="muted-copy small mb-0">The next big UX win would be a guided step-by-step planner with progress indicators and clickable category suggestions based on your imported catalog.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+    const rows = document.getElementById("allocationRows");
+    const addButton = document.getElementById("addAllocationRow");
+    const giftMode = document.getElementById("id_gift_mode");
+    const recipientFields = [
+        document.getElementById("id_recipient_preferred_categories"),
+        document.getElementById("id_recipient_preferred_tags"),
+        document.getElementById("id_occasion"),
+        document.getElementById("id_recipient_style")
+    ];
+    if (rows && addButton) {
+        addButton.addEventListener("click", function () {
+            const wrapper = document.createElement("div");
+            wrapper.className = "row g-2 allocation-row";
+            wrapper.innerHTML = `
+                <div class="col-12 col-md-7">
+                    <input class="form-control" name="allocation_name" placeholder="Category or item name">
+                </div>
+                <div class="col-9 col-md-4">
+                    <input class="form-control" type="number" min="0" step="0.01" name="allocation_amount" placeholder="Budget">
+                </div>
+                <div class="col-3 col-md-1">
+                    <button type="button" class="btn btn-soft w-100 remove-allocation-row">-</button>
+                </div>
+            `;
+            rows.appendChild(wrapper);
+        });
+
+        rows.addEventListener("click", function (event) {
+            const trigger = event.target.closest(".remove-allocation-row");
+            if (!trigger) return;
+            const row = trigger.closest(".allocation-row");
+            if (!row) return;
+            if (rows.querySelectorAll(".allocation-row").length <= 1) {
+                row.querySelectorAll("input").forEach((input) => { input.value = ""; });
+                return;
+            }
+            row.remove();
+        });
+    }
+
+    function syncGiftModeState() {
+        const enabled = giftMode && giftMode.checked;
+        recipientFields.forEach((field) => {
+            if (!field) return;
+            field.closest(".mb-3, div")?.classList.toggle("opacity-50", !enabled);
+        });
+    }
+
+    if (giftMode) {
+        giftMode.addEventListener("change", syncGiftModeState);
+        syncGiftModeState();
+    }
+})();
+</script>
+{% endblock %}

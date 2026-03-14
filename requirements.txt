@@ -1,0 +1,10 @@
+# Core web framework
+Django==5.2.12
+djangorestframework==3.16.1
+
+# Scraping utilities
+requests==2.32.5
+beautifulsoup4==4.13.5
+
+# Database driver (required when using MySQL)
+mysqlclient==2.2.8

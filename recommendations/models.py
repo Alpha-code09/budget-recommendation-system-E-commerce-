@@ -46,9 +46,15 @@ class Recommendation(models.Model):
             ),
         ]
         indexes = [
-            models.Index(fields=["budget_request", "score"], name="reco_budget_score_idx"),
-            models.Index(fields=["budget_request", "rank"], name="reco_budget_rank_idx"),
-            models.Index(fields=["product", "created_at"], name="reco_product_created_idx"),
+            models.Index(
+                fields=["budget_request", "score"], name="reco_budget_score_idx"
+            ),
+            models.Index(
+                fields=["budget_request", "rank"], name="reco_budget_rank_idx"
+            ),
+            models.Index(
+                fields=["product", "created_at"], name="reco_product_created_idx"
+            ),
         ]
         ordering = ["budget_request_id", "rank", "-score"]
 
